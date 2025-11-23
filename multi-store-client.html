@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Store Food Court</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .user-info h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .user-info p {
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: white;
+            color: #f5576c;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #f5576c;
+        }
+
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.9);
+            transform: translateY(-2px);
+        }
+
+        .search-section {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #f5576c;
+        }
+
+        .filter-select {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+        }
+
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            padding: 30px;
+        }
+
+        .store-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .store-card:hover {
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            transform: translateY(-5px);
+            border-color: #f5576c;
+        }
+
+        .store-image {
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: white;
+        }
+
+        .store-info {
+            padding: 20px;
+        }
+
+        .store-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .store-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .store-type {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .store-details {
+            margin-bottom: 15px;
+        }
+
+        .store-detail {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .store-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .stars {
+            color: #ffc107;
+            font-size: 1.2em;
+        }
+
+        .rating-text {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .store-status {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-open {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-closed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .store-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-view-menu {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-rate {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .offers-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .offers-banner h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            .search-input {
+                min-width: 100%;
+            }
+
+            .stores-grid {
+                grid-template-columns: 1fr;
+                padding: 20px;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="user-info">
+                    <h1>🍽️ Food Court</h1>
+                    <p>Browse stores and place orders</p>
+                </div>
+                <div class="header-actions">
+                    <a href="dashboard.html" class="btn">📊 My Dashboard</a>
+                    <a href="index.html" class="btn">🚪 Back</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-section">
+            <div class="search-container">
+                <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search stores or food items...">
+                <select class="filter-select" id="typeFilter">
+                    <option value="">All Types</option>
+                    <option value="waffles">Waffles</option>
+                    <option value="frankies">Frankies</option>
+                    <option value="chat">Chat</option>
+                    <option value="juices">Juices</option>
+                    <option value="snacks">Snacks</option>
+                    <option value="meals">Meals</option>
+                    <option value="desserts">Desserts</option>
+                    <option value="other">Other</option>
+                </select>
+                <select class="filter-select" id="statusFilter">
+                    <option value="">All Stores</option>
+                    <option value="open">Open Now</option>
+                    <option value="closed">Closed</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="offers-banner" id="offersBanner" style="display: none;">
+            <h3>🎉 Special Offers Available!</h3>
+            <p>Some stores have active deals and discounts. Check them out!</p>
+        </div>
+
+        <div class="stores-grid" id="storesGrid">
+            <div class="empty-state">
+                <div class="empty-state-icon">🏪</div>
+                <h3>Loading stores...</h3>
+                <p>Please wait while we fetch available stores</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stores = [];
+        let currentUser = null;
+
+        // Initialize
+        function initialize() {
+            currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Check for reorder data
+            checkForReorderData();
+            
+            loadStores();
+            setupEventListeners();
+        }
+
+        // Check for reorder data
+        function checkForReorderData() {
+            const reorderData = JSON.parse(localStorage.getItem('reorderData') || 'null');
+            if (reorderData) {
+                // Show reorder notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    max-width: 300px;
+                    animation: slideIn 0.5s ease;
+                `;
+                notification.innerHTML = `
+                    <h4 style="margin-bottom: 10px;">🔄 Reorder Available</h4>
+                    <p style="margin-bottom: 15px;">You have items ready to reorder from a previous order.</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="proceedWithReorder()" style="background: white; color: #4caf50; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: 600;">Reorder</button>
+                        <button onclick="clearReorderData()" style="background: transparent; color: white; border: 1px solid white; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Clear</button>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove after 10 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 10000);
+            }
+        }
+
+        // Proceed with reorder
+        function proceedWithReorder() {
+            const reorderData = JSON.parse(localStorage.getItem('reorderData') || '{}');
+            
+            // Find a store that has the items (simplified - just pick first available store)
+            const stores = JSON.parse(localStorage.getItem('stores') || '[]');
+            const activeStores = stores.filter(store => store.isActive);
+            
+            if (activeStores.length === 0) {
+                alert('No stores are currently available for ordering.');
+                clearReorderData();
+                return;
+            }
+            
+            // For demo purposes, select the first available store
+            // In a real app, you'd match items to store menus
+            const selectedStore = activeStores[0];
+            
+            // Store reorder data and selected store
+            localStorage.setItem('selectedStoreId', selectedStore.id);
+            localStorage.setItem('reorderItems', JSON.stringify(reorderData.items));
+            localStorage.setItem('reorderInstructions', reorderData.specialInstructions || '');
+            
+            // Clear the reorder notification
+            const notification = document.querySelector('div[style*="position: fixed"]');
+            if (notification) notification.remove();
+            
+            // Navigate to store menu
+            window.location.href = 'store-menu.html';
+        }
+
+        // Clear reorder data
+        function clearReorderData() {
+            localStorage.removeItem('reorderData');
+            const notification = document.querySelector('div[style*="position: fixed"]');
+            if (notification) notification.remove();
+        }
+
+        // Load stores
+        function loadStores() {
+            stores = JSON.parse(localStorage.getItem('stores') || '[]');
+            
+            // Filter active stores
+            stores = stores.filter(store => store.isActive);
+            
+            renderStores();
+            checkForOffers();
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterStores);
+            document.getElementById('typeFilter').addEventListener('change', filterStores);
+            document.getElementById('statusFilter').addEventListener('change', filterStores);
+        }
+
+        // Filter stores
+        function filterStores() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const typeFilter = document.getElementById('typeFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            let filteredStores = stores.filter(store => {
+                // Search filter
+                const matchesSearch = !searchTerm || 
+                    store.name.toLowerCase().includes(searchTerm) ||
+                    store.type.toLowerCase().includes(searchTerm) ||
+                    (store.description && store.description.toLowerCase().includes(searchTerm));
+
+                // Type filter
+                const matchesType = !typeFilter || store.type === typeFilter;
+
+                // Status filter
+                const matchesStatus = !statusFilter || 
+                    (statusFilter === 'open' && isStoreOpen(store)) ||
+                    (statusFilter === 'closed' && !isStoreOpen(store));
+
+                return matchesSearch && matchesType && matchesStatus;
+            });
+
+            renderFilteredStores(filteredStores);
+        }
+
+        // Check if store is open
+        function isStoreOpen(store) {
+            if (!store.isActive) return false;
+            
+            const now = new Date();
+            const day = now.toLocaleDateString('en-US', { weekday: 'lowercase' });
+            const currentTime = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            
+            const workingHours = store.workingHours || {};
+            const todayHours = workingHours[day] || 'Closed';
+            
+            if (todayHours === 'Closed') return false;
+            
+            // Simple time comparison (could be improved)
+            return true; // For demo purposes, assume open if not "Closed"
+        }
+
+        // Render stores
+        function renderStores() {
+            renderFilteredStores(stores);
+        }
+
+        // Render filtered stores
+        function renderFilteredStores(storesToRender) {
+            const grid = document.getElementById('storesGrid');
+
+            if (storesToRender.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏪</div>
+                        <h3>No stores found</h3>
+                        <p>Try adjusting your search or filters</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const storesHTML = storesToRender.map(store => {
+                const isOpen = isStoreOpen(store);
+                const statusClass = isOpen ? 'status-open' : 'status-closed';
+                const statusText = isOpen ? '🟢 Open Now' : '🔴 Closed';
+                const rating = store.ratings?.overall || 0;
+                const ratingCount = store.ratings?.count || 0;
+
+                return `
+                    <div class="store-card" onclick="openStoreMenu('${store.id}')">
+                        <div class="store-image">
+                            ${getStoreIcon(store.type)}
+                        </div>
+                        <div class="store-info">
+                            <div class="store-header">
+                                <div>
+                                    <div class="store-name">${store.name}</div>
+                                    <div class="store-detail">📍 ${store.location}</div>
+                                </div>
+                                <div class="store-type">${store.type.charAt(0).toUpperCase() + store.type.slice(1)}</div>
+                            </div>
+                            
+                            <div class="store-details">
+                                <div class="store-detail">👤 ${store.owner.name}</div>
+                                <div class="store-detail">🕒 ${store.workingHours?.monday || '9:00 AM - 6:00 PM'}</div>
+                            </div>
+
+                            <div class="store-rating">
+                                <span class="stars">${getStarRating(rating)}</span>
+                                <span class="rating-text">${rating.toFixed(1)} (${ratingCount} reviews)</span>
+                            </div>
+
+                            <div class="store-status ${statusClass}">
+                                ${statusText}
+                            </div>
+
+                            <div class="store-actions">
+                                <button class="action-btn btn-view-menu" onclick="event.stopPropagation(); openStoreMenu('${store.id}')">
+                                    🍽️ View Menu
+                                </button>
+                                <button class="action-btn btn-rate" onclick="event.stopPropagation(); rateStore('${store.id}')">
+                                    ⭐ Rate Store
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            grid.innerHTML = storesHTML;
+        }
+
+        // Get store icon based on type
+        function getStoreIcon(type) {
+            const icons = {
+                waffles: '🧇',
+                frankies: '🌯',
+                chat: '🥘',
+                juices: '🧃',
+                snacks: '🍿',
+                meals: '🍱',
+                desserts: '🍰',
+                other: '🏪'
+            };
+            return icons[type] || '🏪';
+        }
+
+        // Get star rating HTML
+        function getStarRating(rating) {
+            const fullStars = Math.floor(rating);
+            const halfStar = rating % 1 >= 0.5 ? 1 : 0;
+            const emptyStars = 5 - fullStars - halfStar;
+            
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) stars += '⭐';
+            if (halfStar) stars += '⭐';
+            for (let i = 0; i < emptyStars; i++) stars += '☆';
+            
+            return stars;
+        }
+
+        // Open store menu
+        function openStoreMenu(storeId) {
+            localStorage.setItem('selectedStoreId', storeId);
+            window.location.href = 'store-menu.html';
+        }
+
+        // Rate store
+        function rateStore(storeId) {
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+
+            const rating = prompt(`Rate ${store.name} (1-5 stars):`);
+            if (rating && rating >= 1 && rating <= 5) {
+                // Update store rating
+                const currentRating = store.ratings?.overall || 0;
+                const currentCount = store.ratings?.count || 0;
+                
+                const newCount = currentCount + 1;
+                const newRating = ((currentRating * currentCount) + parseFloat(rating)) / newCount;
+                
+                store.ratings = {
+                    overall: newRating,
+                    count: newCount,
+                    items: store.ratings?.items || {}
+                };
+                
+                // Update stores in localStorage
+                const allStores = JSON.parse(localStorage.getItem('stores') || '[]');
+                const storeIndex = allStores.findIndex(s => s.id === storeId);
+                if (storeIndex !== -1) {
+                    allStores[storeIndex] = store;
+                    localStorage.setItem('stores', JSON.stringify(allStores));
+                }
+                
+                alert(`Thank you for rating ${store.name}!`);
+                loadStores();
+            }
+        }
+
+        // Check for offers
+        function checkForOffers() {
+            const hasOffers = stores.some(store => 
+                store.offers && store.offers.some(offer => 
+                    offer.available && new Date(offer.validity) >= new Date()
+                )
+            );
+            
+            document.getElementById('offersBanner').style.display = hasOffers ? 'block' : 'none';
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', initialize);
+    </script>
+</body>

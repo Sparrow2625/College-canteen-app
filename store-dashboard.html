@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Dashboard - Vendor Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .store-info h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .store-info p {
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #667eea;
+        }
+
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.9);
+            transform: translateY(-2px);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .nav-tab:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .menu-items {
+            display: grid;
+            gap: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-item:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .menu-item-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .menu-item-price {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .menu-item-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: white;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .toggle-switch.active {
+            background: #4caf50;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(30px);
+        }
+
+        .orders-container {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .order-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .order-info h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .order-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-preparing {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .status-ready {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-completed {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+
+            .nav-tab {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="store-info">
+                    <h1 id="storeName">Store Dashboard</h1>
+                    <p id="storeType">Store Type</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="toggleStoreStatus()">
+                        <span id="storeStatusToggle">🟢 Store Open</span>
+                    </button>
+                    <a href="store-login.html" class="btn">🚪 Logout</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <div class="nav-tab active" onclick="switchTab('overview')">📊 Overview</div>
+            <div class="nav-tab" onclick="switchTab('info')">ℹ️ Store Info</div>
+            <div class="nav-tab" onclick="switchTab('menu')">🍽️ Menu</div>
+            <div class="nav-tab" onclick="switchTab('combos')">🎁 Combos</div>
+            <div class="nav-tab" onclick="switchTab('offers')">🏷️ Offers</div>
+            <div class="nav-tab" onclick="switchTab('orders')">📋 Orders</div>
+            <div class="nav-tab" onclick="switchTab('ratings')">⭐ Ratings</div>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalOrders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="todayOrders">0</div>
+                    <div class="stat-label">Today's Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRevenue">$0</div>
+                    <div class="stat-label">Total Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="avgRating">0.0</div>
+                    <div class="stat-label">Average Rating</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>📈 Quick Actions</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <button class="btn btn-primary" onclick="switchTab('menu')">➕ Add Menu Item</button>
+                    <button class="btn btn-primary" onclick="switchTab('combos')">🎁 Create Combo</button>
+                    <button class="btn btn-primary" onclick="switchTab('offers')">🏷️ Add Offer</button>
+                    <button class="btn btn-primary" onclick="switchTab('orders')">📋 View Orders</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store Info Tab -->
+        <div class="tab-content" id="info">
+            <div class="form-section">
+                <h3>📋 Store Information</h3>
+                <form id="storeInfoForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="storeNameInput">Store Name</label>
+                            <input type="text" id="storeNameInput" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="storeLocation">Location</label>
+                            <input type="text" id="storeLocation" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ownerName">Owner Name</label>
+                            <input type="text" id="ownerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ownerEmail">Owner Email</label>
+                            <input type="email" id="ownerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ownerPhone">Owner Phone</label>
+                            <input type="tel" id="ownerPhone" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="storeDescription">Description</label>
+                        <textarea id="storeDescription" placeholder="Describe your store and what you offer"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 Save Store Info</button>
+                </form>
+            </div>
+
+            <div class="form-section">
+                <h3>🕒 Working Hours</h3>
+                <form id="workingHoursForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="monday">Monday</label>
+                            <input type="text" id="monday" placeholder="9:00 AM - 6:00 PM">
+                        </div>
+                        <div class="form-group">
+                            <label for="tuesday">Tuesday</label>
+                            <input type="text" id="tuesday" placeholder="9:00 AM - 6:00 PM">
+                        </div>
+                        <div class="form-group">
+                            <label for="wednesday">Wednesday</label>
+                            <input type="text" id="wednesday" placeholder="9:00 AM - 6:00 PM">
+                        </div>
+                        <div class="form-group">
+                            <label for="thursday">Thursday</label>
+                            <input type="text" id="thursday" placeholder="9:00 AM - 6:00 PM">
+                        </div>
+                        <div class="form-group">
+                            <label for="friday">Friday</label>
+                            <input type="text" id="friday" placeholder="9:00 AM - 6:00 PM">
+                        </div>
+                        <div class="form-group">
+                            <label for="saturday">Saturday</label>
+                            <input type="text" id="saturday" placeholder="10:00 AM - 4:00 PM">
+                        </div>
+                        <div class="form-group">
+                            <label for="sunday">Sunday</label>
+                            <input type="text" id="sunday" placeholder="Closed">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">💾 Save Working Hours</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Menu Tab -->
+        <div class="tab-content" id="menu">
+            <div class="form-section">
+                <h3>➕ Add Menu Item</h3>
+                <form id="menuItemForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="itemName">Item Name *</label>
+                            <input type="text" id="itemName" required placeholder="e.g., Chocolate Waffle">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemCategory">Category *</label>
+                            <select id="itemCategory" required>
+                                <option value="">Select Category</option>
+                                <option value="main">Main Items</option>
+                                <option value="sides">Sides</option>
+                                <option value="drinks">Drinks</option>
+                                <option value="desserts">Desserts</option>
+                                <option value="snacks">Snacks</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="itemPrice">Price ($) *</label>
+                            <input type="number" id="itemPrice" step="0.01" min="0" required placeholder="9.99">
+                        </div>
+                        <div class="form-group">
+                            <label for="itemPrepTime">Prep Time (minutes)</label>
+                            <input type="number" id="itemPrepTime" min="1" placeholder="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="itemDescription">Description</label>
+                        <textarea id="itemDescription" placeholder="Describe the item..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">➕ Add Item</button>
+                </form>
+            </div>
+
+            <h3 style="margin-bottom: 20px; color: #333;">🍽️ Current Menu</h3>
+            <div class="menu-items" id="menuItems">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🍽️</div>
+                    <h3>No menu items yet</h3>
+                    <p>Add your first menu item using the form above</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Combos Tab -->
+        <div class="tab-content" id="combos">
+            <div class="form-section">
+                <h3>🎁 Create Combo Deal</h3>
+                <form id="comboForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="comboName">Combo Name *</label>
+                            <input type="text" id="comboName" required placeholder="e.g., Waffle Combo">
+                        </div>
+                        <div class="form-group">
+                            <label for="comboPrice">Combo Price ($) *</label>
+                            <input type="number" id="comboPrice" step="0.01" min="0" required placeholder="12.99">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="comboItems">Combo Items (comma-separated) *</label>
+                        <input type="text" id="comboItems" required placeholder="Chocolate Waffle, Orange Juice, Fries">
+                    </div>
+                    <div class="form-group">
+                        <label for="comboDescription">Description</label>
+                        <textarea id="comboDescription" placeholder="Describe the combo..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">🎁 Create Combo</button>
+                </form>
+            </div>
+
+            <h3 style="margin-bottom: 20px; color: #333;">🎁 Current Combos</h3>
+            <div class="menu-items" id="comboItems">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🎁</div>
+                    <h3>No combos yet</h3>
+                    <p>Create your first combo deal using the form above</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offers Tab -->
+        <div class="tab-content" id="offers">
+            <div class="form-section">
+                <h3>🏷️ Add Special Offer</h3>
+                <form id="offerForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="offerTitle">Offer Title *</label>
+                            <input type="text" id="offerTitle" required placeholder="e.g., 20% Off Waffles">
+                        </div>
+                        <div class="form-group">
+                            <label for="offerType">Offer Type *</label>
+                            <select id="offerType" required>
+                                <option value="">Select Type</option>
+                                <option value="percentage">Percentage Discount</option>
+                                <option value="fixed">Fixed Amount Off</option>
+                                <option value="bogof">Buy One Get One</option>
+                                <option value="free">Free Item</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="offerValue">Offer Value *</label>
+                            <input type="number" id="offerValue" step="0.01" min="0" required placeholder="20">
+                        </div>
+                        <div class="form-group">
+                            <label for="offerValidity">Valid Until *</label>
+                            <input type="date" id="offerValidity" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="offerDescription">Description</label>
+                        <textarea id="offerDescription" placeholder="Describe the offer..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">🏷️ Add Offer</button>
+                </form>
+            </div>
+
+            <h3 style="margin-bottom: 20px; color: #333;">🏷️ Current Offers</h3>
+            <div class="menu-items" id="offerItems">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🏷️</div>
+                    <h3>No offers yet</h3>
+                    <p>Add your first special offer using the form above</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div class="tab-content" id="orders">
+            <h3 style="margin-bottom: 20px; color: #333;">📋 Store Orders</h3>
+            <div class="orders-container" id="ordersContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <h3>No orders yet</h3>
+                    <p>Orders for your store will appear here</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ratings Tab -->
+        <div class="tab-content" id="ratings">
+            <h3 style="margin-bottom: 20px; color: #333;">⭐ Store & Item Ratings</h3>
+            <div class="form-section">
+                <h4>Overall Store Rating</h4>
+                <div style="font-size: 3em; color: #667eea; text-align: center; margin: 20px 0;">
+                    ⭐ <span id="overallRating">0.0</span> / 5.0
+                </div>
+                <p style="text-align: center; color: #666;">Based on <span id="totalRatings">0</span> ratings</p>
+            </div>
+
+            <h4 style="margin-bottom: 20px; color: #333;">Item Ratings</h4>
+            <div class="menu-items" id="itemRatings">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⭐</div>
+                    <h3>No item ratings yet</h3>
+                    <p>Customer ratings for your items will appear here</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Edit Item</h3>
+                <button class="close-modal" onclick="closeModal()">×</button>
+            </div>
+            <div id="modalBody">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStore = null;
+        let allOrders = [];
+
+        // Initialize
+        function initialize() {
+            currentStore = JSON.parse(localStorage.getItem('currentStore') || 'null');
+            if (!currentStore) {
+                window.location.href = 'store-login.html';
+                return;
+            }
+
+            // Load all orders
+            allOrders = JSON.parse(localStorage.getItem('canteenOrders') || '[]');
+
+            // Update header
+            document.getElementById('storeName').textContent = currentStore.name;
+            document.getElementById('storeType').textContent = currentStore.type.charAt(0).toUpperCase() + currentStore.type.slice(1);
+
+            // Load store data
+            loadStoreInfo();
+            loadMenuItems();
+            loadCombos();
+            loadOffers();
+            loadOrders();
+            loadRatings();
+            updateStats();
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        // Store status toggle
+        function toggleStoreStatus() {
+            currentStore.isActive = !currentStore.isActive;
+            updateStoreInStorage();
+            
+            const toggle = document.getElementById('storeStatusToggle');
+            toggle.textContent = currentStore.isActive ? '🟢 Store Open' : '🔴 Store Closed';
+        }
+
+        // Load store info
+        function loadStoreInfo() {
+            document.getElementById('storeNameInput').value = currentStore.name;
+            document.getElementById('storeLocation').value = currentStore.location;
+            document.getElementById('ownerName').value = currentStore.owner.name;
+            document.getElementById('ownerEmail').value = currentStore.owner.email;
+            document.getElementById('ownerPhone').value = currentStore.owner.phone;
+            document.getElementById('storeDescription').value = currentStore.description || '';
+
+            // Load working hours
+            const hours = currentStore.workingHours || {};
+            document.getElementById('monday').value = hours.monday || '9:00 AM - 6:00 PM';
+            document.getElementById('tuesday').value = hours.tuesday || '9:00 AM - 6:00 PM';
+            document.getElementById('wednesday').value = hours.wednesday || '9:00 AM - 6:00 PM';
+            document.getElementById('thursday').value = hours.thursday || '9:00 AM - 6:00 PM';
+            document.getElementById('friday').value = hours.friday || '9:00 AM - 6:00 PM';
+            document.getElementById('saturday').value = hours.saturday || '10:00 AM - 4:00 PM';
+            document.getElementById('sunday').value = hours.sunday || 'Closed';
+
+            // Update store status toggle
+            const toggle = document.getElementById('storeStatusToggle');
+            toggle.textContent = currentStore.isActive ? '🟢 Store Open' : '🔴 Store Closed';
+        }
+
+        // Update store in storage
+        function updateStoreInStorage() {
+            const stores = JSON.parse(localStorage.getItem('stores') || '[]');
+            const index = stores.findIndex(s => s.id === currentStore.id);
+            if (index !== -1) {
+                stores[index] = currentStore;
+                localStorage.setItem('stores', JSON.stringify(stores));
+                localStorage.setItem('currentStore', JSON.stringify(currentStore));
+            }
+        }
+
+        // Store info form submission
+        document.getElementById('storeInfoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            currentStore.name = document.getElementById('storeNameInput').value;
+            currentStore.location = document.getElementById('storeLocation').value;
+            currentStore.owner.name = document.getElementById('ownerName').value;
+            currentStore.owner.email = document.getElementById('ownerEmail').value;
+            currentStore.owner.phone = document.getElementById('ownerPhone').value;
+            currentStore.description = document.getElementById('storeDescription').value;
+
+            updateStoreInStorage();
+            alert('Store information updated successfully!');
+        });
+
+        // Working hours form submission
+        document.getElementById('workingHoursForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            currentStore.workingHours = {
+                monday: document.getElementById('monday').value,
+                tuesday: document.getElementById('tuesday').value,
+                wednesday: document.getElementById('wednesday').value,
+                thursday: document.getElementById('thursday').value,
+                friday: document.getElementById('friday').value,
+                saturday: document.getElementById('saturday').value,
+                sunday: document.getElementById('sunday').value
+            };
+
+            updateStoreInStorage();
+            alert('Working hours updated successfully!');
+        });
+
+        // Menu item form submission
+        document.getElementById('menuItemForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const menuItem = {
+                id: 'ITEM_' + Date.now(),
+                name: document.getElementById('itemName').value,
+                category: document.getElementById('itemCategory').value,
+                price: parseFloat(document.getElementById('itemPrice').value),
+                prepTime: parseInt(document.getElementById('itemPrepTime').value) || 10,
+                description: document.getElementById('itemDescription').value,
+                available: true,
+                createdAt: new Date().toISOString()
+            };
+
+            currentStore.menu.push(menuItem);
+            updateStoreInStorage();
+            
+            e.target.reset();
+            loadMenuItems();
+            alert('Menu item added successfully!');
+        });
+
+        // Load menu items
+        function loadMenuItems() {
+            const container = document.getElementById('menuItems');
+            const menu = currentStore.menu || [];
+
+            if (menu.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍽️</div>
+                        <h3>No menu items yet</h3>
+                        <p>Add your first menu item using the form above</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const menuHTML = menu.map(item => `
+                <div class="menu-item">
+                    <div class="menu-item-header">
+                        <div class="menu-item-info">
+                            <h4>${item.name} ${item.available ? '✅' : '❌'}</h4>
+                            <p>${item.description || 'No description'}</p>
+                        </div>
+                        <div class="menu-item-price">$${item.price.toFixed(2)}</div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="color: #666; font-size: 0.9em;">Category: ${item.category} | Prep: ${item.prepTime}min</span>
+                        <div class="menu-item-actions">
+                            <button class="action-btn btn-edit" onclick="editMenuItem('${item.id}')">✏️ Edit</button>
+                            <button class="action-btn ${item.available ? 'btn-delete' : 'btn-add'}" onclick="toggleMenuItem('${item.id}')">
+                                ${item.available ? '❌ Disable' : '✅ Enable'}
+                            </button>
+                            <button class="action-btn btn-delete" onclick="deleteMenuItem('${item.id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = menuHTML;
+        }
+
+        // Toggle menu item availability
+        function toggleMenuItem(itemId) {
+            const item = currentStore.menu.find(i => i.id === itemId);
+            if (item) {
+                item.available = !item.available;
+                updateStoreInStorage();
+                loadMenuItems();
+            }
+        }
+
+        // Delete menu item
+        function deleteMenuItem(itemId) {
+            if (!confirm('Are you sure you want to delete this menu item?')) return;
+            
+            currentStore.menu = currentStore.menu.filter(i => i.id !== itemId);
+            updateStoreInStorage();
+            loadMenuItems();
+        }
+
+        // Combo form submission
+        document.getElementById('comboForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const combo = {
+                id: 'COMBO_' + Date.now(),
+                name: document.getElementById('comboName').value,
+                price: parseFloat(document.getElementById('comboPrice').value),
+                items: document.getElementById('comboItems').value.split(',').map(item => item.trim()),
+                description: document.getElementById('comboDescription').value,
+                available: true,
+                createdAt: new Date().toISOString()
+            };
+
+            currentStore.combos.push(combo);
+            updateStoreInStorage();
+            
+            e.target.reset();
+            loadCombos();
+            alert('Combo created successfully!');
+        });
+
+        // Load combos
+        function loadCombos() {
+            const container = document.getElementById('comboItems');
+            const combos = currentStore.combos || [];
+
+            if (combos.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎁</div>
+                        <h3>No combos yet</h3>
+                        <p>Create your first combo deal using the form above</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const combosHTML = combos.map(combo => `
+                <div class="menu-item">
+                    <div class="menu-item-header">
+                        <div class="menu-item-info">
+                            <h4>${combo.name} ${combo.available ? '✅' : '❌'}</h4>
+                            <p>${combo.description || 'No description'}</p>
+                            <p style="color: #666; font-size: 0.9em;">Items: ${combo.items.join(', ')}</p>
+                        </div>
+                        <div class="menu-item-price">$${combo.price.toFixed(2)}</div>
+                    </div>
+                    <div class="menu-item-actions">
+                        <button class="action-btn ${combo.available ? 'btn-delete' : 'btn-add'}" onclick="toggleCombo('${combo.id}')">
+                            ${combo.available ? '❌ Disable' : '✅ Enable'}
+                        </button>
+                        <button class="action-btn btn-delete" onclick="deleteCombo('${combo.id}')">🗑️ Delete</button>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = combosHTML;
+        }
+
+        // Toggle combo availability
+        function toggleCombo(comboId) {
+            const combo = currentStore.combos.find(c => c.id === comboId);
+            if (combo) {
+                combo.available = !combo.available;
+                updateStoreInStorage();
+                loadCombos();
+            }
+        }
+
+        // Delete combo
+        function deleteCombo(comboId) {
+            if (!confirm('Are you sure you want to delete this combo?')) return;
+            
+            currentStore.combos = currentStore.combos.filter(c => c.id !== comboId);
+            updateStoreInStorage();
+            loadCombos();
+        }
+
+        // Offer form submission
+        document.getElementById('offerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const offer = {
+                id: 'OFFER_' + Date.now(),
+                title: document.getElementById('offerTitle').value,
+                type: document.getElementById('offerType').value,
+                value: parseFloat(document.getElementById('offerValue').value),
+                validity: document.getElementById('offerValidity').value,
+                description: document.getElementById('offerDescription').value,
+                available: true,
+                createdAt: new Date().toISOString()
+            };
+
+            currentStore.offers.push(offer);
+            updateStoreInStorage();
+            
+            e.target.reset();
+            loadOffers();
+            alert('Offer added successfully!');
+        });
+
+        // Load offers
+        function loadOffers() {
+            const container = document.getElementById('offerItems');
+            const offers = currentStore.offers || [];
+
+            if (offers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏷️</div>
+                        <h3>No offers yet</h3>
+                        <p>Add your first special offer using the form above</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const offersHTML = offers.map(offer => {
+                const isValid = new Date(offer.validity) >= new Date();
+                return `
+                    <div class="menu-item">
+                        <div class="menu-item-header">
+                            <div class="menu-item-info">
+                                <h4>${offer.title} ${offer.available && isValid ? '✅' : '❌'}</h4>
+                                <p>${offer.description || 'No description'}</p>
+                                <p style="color: #666; font-size: 0.9em;">
+                                    Type: ${offer.type} | Value: ${offer.value} | Valid until: ${new Date(offer.validity).toLocaleDateString()}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="menu-item-actions">
+                            <button class="action-btn ${offer.available && isValid ? 'btn-delete' : 'btn-add'}" onclick="toggleOffer('${offer.id}')">
+                                ${offer.available && isValid ? '❌ Disable' : '✅ Enable'}
+                            </button>
+                            <button class="action-btn btn-delete" onclick="deleteOffer('${offer.id}')">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = offersHTML;
+        }
+
+        // Toggle offer availability
+        function toggleOffer(offerId) {
+            const offer = currentStore.offers.find(o => o.id === offerId);
+            if (offer) {
+                offer.available = !offer.available;
+                updateStoreInStorage();
+                loadOffers();
+            }
+        }
+
+        // Delete offer
+        function deleteOffer(offerId) {
+            if (!confirm('Are you sure you want to delete this offer?')) return;
+            
+            currentStore.offers = currentStore.offers.filter(o => o.id !== offerId);
+            updateStoreInStorage();
+            loadOffers();
+        }
+
+        // Load orders
+        function loadOrders() {
+            const container = document.getElementById('ordersContainer');
+            const storeOrders = allOrders.filter(order => order.storeId === currentStore.id);
+
+            if (storeOrders.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <h3>No orders yet</h3>
+                        <p>Orders for your store will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const ordersHTML = storeOrders.map(order => {
+                const statusClass = `status-${order.status.toLowerCase().replace(/\s+/g, '-')}`;
+                const itemsHTML = order.items.map(item => `
+                    <div style="padding: 5px 0; border-bottom: 1px solid #f0f0f0;">
+                        <strong>${item.item}</strong> x${item.quantity} = $${item.total.toFixed(2)}
+                    </div>
+                `).join('');
+
+                return `
+                    <div class="order-card">
+                        <div class="order-header">
+                            <div class="order-info">
+                                <h4>Order #${order.orderId}</h4>
+                                <p>👤 ${order.studentName} | 🆔 ${order.studentId}</p>
+                                <p>🕒 ${new Date(order.timestamp).toLocaleString()}</p>
+                            </div>
+                            <div class="order-status ${statusClass}">
+                                ${order.status}
+                            </div>
+                        </div>
+                        <div style="margin: 15px 0;">
+                            <strong>Items:</strong>
+                            ${itemsHTML}
+                            <div style="margin-top: 10px; font-weight: bold; text-align: right;">
+                                Total: $${order.total.toFixed(2)}
+                            </div>
+                        </div>
+                        ${order.specialInstructions ? `
+                            <div style="background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 15px;">
+                                <strong>📝 Special Instructions:</strong> ${order.specialInstructions}
+                            </div>
+                        ` : ''}
+                        <div class="menu-item-actions">
+                            ${order.status === 'Pending' ? `
+                                <button class="action-btn btn-add" onclick="updateOrderStatus('${order.orderId}', 'Preparing')">👨‍🍳 Start Preparing</button>
+                            ` : ''}
+                            ${order.status === 'Preparing' ? `
+                                <button class="action-btn btn-add" onclick="updateOrderStatus('${order.orderId}', 'Ready for Pickup')">✅ Mark Ready</button>
+                            ` : ''}
+                            ${order.status === 'Ready for Pickup' ? `
+                                <button class="action-btn btn-add" onclick="updateOrderStatus('${order.orderId}', 'Completed')">🎉 Complete</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = ordersHTML;
+        }
+
+        // Update order status
+        function updateOrderStatus(orderId, newStatus) {
+            const orderIndex = allOrders.findIndex(order => order.orderId === orderId);
+            if (orderIndex !== -1) {
+                allOrders[orderIndex].status = newStatus;
+                allOrders[orderIndex].statusHistory.push({
+                    status: newStatus,
+                    timestamp: new Date().toISOString(),
+                    note: `Status changed to ${newStatus}`
+                });
+                
+                localStorage.setItem('canteenOrders', JSON.stringify(allOrders));
+                loadOrders();
+                updateStats();
+            }
+        }
+
+        // Load ratings
+        function loadRatings() {
+            const ratings = currentStore.ratings || { overall: 0, count: 0, items: {} };
+            
+            document.getElementById('overallRating').textContent = ratings.overall.toFixed(1);
+            document.getElementById('totalRatings').textContent = ratings.count;
+
+            const container = document.getElementById('itemRatings');
+            const itemRatings = Object.entries(ratings.items || {});
+
+            if (itemRatings.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⭐</div>
+                        <h3>No item ratings yet</h3>
+                        <p>Customer ratings for your items will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const ratingsHTML = itemRatings.map(([itemName, rating]) => `
+                <div class="menu-item">
+                    <div class="menu-item-header">
+                        <div class="menu-item-info">
+                            <h4>${itemName}</h4>
+                        </div>
+                        <div class="menu-item-price">⭐ ${rating.toFixed(1)} / 5.0</div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = ratingsHTML;
+        }
+
+        // Update statistics
+        function updateStats() {
+            const storeOrders = allOrders.filter(order => order.storeId === currentStore.id);
+            const today = new Date().toDateString();
+            const todayOrders = storeOrders.filter(order => new Date(order.timestamp).toDateString() === today);
+            const totalRevenue = storeOrders.reduce((sum, order) => sum + order.total, 0);
+
+            document.getElementById('totalOrders').textContent = storeOrders.length;
+            document.getElementById('todayOrders').textContent = todayOrders.length;
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+            document.getElementById('avgRating').textContent = (currentStore.ratings?.overall || 0).toFixed(1);
+        }
+
+        // Modal functions
+        function openModal(title, content) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').innerHTML = content;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', initialize);
+
+        // Auto-refresh orders every 30 seconds
+        setInterval(() => {
+            allOrders = JSON.parse(localStorage.getItem('canteenOrders') || '[]');
+            loadOrders();
+            updateStats();
+        }, 30000);
+    </script>
+</body>
+</html>

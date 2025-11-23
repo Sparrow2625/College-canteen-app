@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Menu - Order Food</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            position: relative;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .store-info h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .store-info p {
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: white;
+            color: #f5576c;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #f5576c;
+        }
+
+        .btn-primary:hover {
+            background: rgba(255,255,255,0.9);
+            transform: translateY(-2px);
+        }
+
+        .menu-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .menu-tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .menu-tab:hover {
+            background: rgba(240, 147, 251, 0.1);
+        }
+
+        .menu-tab.active {
+            color: #f5576c;
+            border-bottom-color: #f5576c;
+            background: white;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .offers-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff8e53 100%);
+            color: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .offers-banner h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            transform: translateY(-5px);
+            border-color: #f5576c;
+        }
+
+        .menu-item.unavailable {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .menu-item.unavailable:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .item-image {
+            height: 150px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            color: white;
+        }
+
+        .item-info {
+            padding: 20px;
+        }
+
+        .item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .item-name {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-price {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #f5576c;
+        }
+
+        .item-description {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .item-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .item-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .stars {
+            color: #ffc107;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 5px 10px;
+        }
+
+        .quantity-btn {
+            background: #f8f9fa;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-btn:hover {
+            background: #f5576c;
+            color: white;
+        }
+
+        .quantity-display {
+            min-width: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.3);
+        }
+
+        .add-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .cart-summary {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            border: 2px solid #f5576c;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-width: 300px;
+            z-index: 1000;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .cart-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .cart-count {
+            background: #f5576c;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .cart-items {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .cart-item-price {
+            color: #f5576c;
+            font-weight: 600;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            padding-top: 15px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .checkout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+
+        .checkout-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .unavailable-badge {
+            background: #f44336;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .menu-tabs {
+                flex-wrap: wrap;
+            }
+
+            .menu-tab {
+                flex: 1;
+                min-width: 120px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .cart-summary {
+                bottom: 10px;
+                right: 10px;
+                left: 10px;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="store-info">
+                    <h1 id="storeName">Store Menu</h1>
+                    <p id="storeType">Store Type</p>
+                </div>
+                <div class="header-actions">
+                    <a href="multi-store-client.html" class="btn">← Back to Stores</a>
+                    <a href="dashboard.html" class="btn">📊 My Dashboard</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-tabs">
+            <div class="menu-tab active" onclick="switchTab('menu')">🍽️ Menu</div>
+            <div class="menu-tab" onclick="switchTab('combos')">🎁 Combos</div>
+            <div class="menu-tab" onclick="switchTab('offers')">🏷️ Offers</div>
+        </div>
+
+        <!-- Menu Tab -->
+        <div class="tab-content active" id="menuTab">
+            <div class="offers-banner" id="offersBanner" style="display: none;">
+                <h3>🎉 Special Offers Available!</h3>
+                <p>Check out our combo deals and special discounts!</p>
+            </div>
+
+            <div class="menu-grid" id="menuGrid">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🍽️</div>
+                    <h3>Loading menu...</h3>
+                    <p>Please wait while we fetch the menu items</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Combos Tab -->
+        <div class="tab-content" id="combosTab">
+            <div class="menu-grid" id="combosGrid">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🎁</div>
+                    <h3>Loading combos...</h3>
+                    <p>Please wait while we fetch combo deals</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Offers Tab -->
+        <div class="tab-content" id="offersTab">
+            <div class="menu-grid" id="offersGrid">
+                <div class="empty-state">
+                    <div class="empty-state-icon">🏷️</div>
+                    <h3>Loading offers...</h3>
+                    <p>Please wait while we fetch special offers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Summary -->
+    <div class="cart-summary" id="cartSummary" style="display: none;">
+        <div class="cart-header">
+            <div class="cart-title">🛒 Cart</div>
+            <div class="cart-count" id="cartCount">0</div>
+        </div>
+        <div class="cart-items" id="cartItems">
+            <!-- Cart items will be added here -->
+        </div>
+        <div class="cart-total">
+            <span>Total:</span>
+            <span id="cartTotal">$0.00</span>
+        </div>
+        <button class="checkout-btn" onclick="proceedToCheckout()">
+            🛒 Proceed to Checkout
+        </button>
+    </div>
+
+    <script>
+        let currentStore = null;
+        let currentUser = null;
+        let cart = [];
+
+        // Initialize
+        function initialize() {
+            currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const storeId = localStorage.getItem('selectedStoreId');
+            if (!storeId) {
+                window.location.href = 'multi-store-client.html';
+                return;
+            }
+
+            loadStore(storeId);
+            loadCart();
+            
+            // Check for reorder data
+            checkForReorderData();
+        }
+
+        // Check for reorder data
+        function checkForReorderData() {
+            const reorderItems = JSON.parse(localStorage.getItem('reorderItems') || 'null');
+            const reorderInstructions = localStorage.getItem('reorderInstructions') || '';
+            
+            if (reorderItems && reorderItems.length > 0) {
+                // Show reorder notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 10px;
+                    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+                    z-index: 1000;
+                    max-width: 300px;
+                    animation: slideIn 0.5s ease;
+                `;
+                notification.innerHTML = `
+                    <h4 style="margin-bottom: 10px;">🔄 Reorder Items Added</h4>
+                    <p style="margin-bottom: 15px;">${reorderItems.length} items from your previous order have been added to your cart.</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="clearReorderNotification()" style="background: white; color: #4caf50; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: 600;">OK</button>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Auto-remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 5000);
+                
+                // Process reorder items
+                processReorderItems(reorderItems, reorderInstructions);
+            }
+        }
+
+        // Process reorder items
+        function processReorderItems(reorderItems, instructions) {
+            // Clear existing cart for this store
+            cart = cart.filter(item => item.storeId !== currentStore.id);
+            
+            // Try to match reorder items with current store menu
+            reorderItems.forEach(reorderItem => {
+                // Look for exact match in menu
+                let menuItem = currentStore.menu?.find(item => 
+                    item.name.toLowerCase() === reorderItem.item.toLowerCase()
+                );
+                
+                // If not found in menu, check combos
+                if (!menuItem) {
+                    menuItem = currentStore.combos?.find(combo => 
+                        combo.name.toLowerCase() === reorderItem.item.toLowerCase()
+                    );
+                }
+                
+                // If item found, add to cart
+                if (menuItem && menuItem.available) {
+                    cart.push({
+                        itemId: menuItem.id,
+                        name: menuItem.name,
+                        price: menuItem.price,
+                        quantity: reorderItem.quantity,
+                        storeId: currentStore.id
+                    });
+                }
+            });
+            
+            // Save and update cart display
+            saveCart();
+            updateCartDisplay();
+            refreshMenuDisplay();
+            
+            // Clear reorder data
+            localStorage.removeItem('reorderItems');
+            localStorage.removeItem('reorderInstructions');
+        }
+
+        // Clear reorder notification
+        function clearReorderNotification() {
+            const notification = document.querySelector('div[style*="position: fixed"]');
+            if (notification) notification.remove();
+        }
+
+        // Load store
+        function loadStore(storeId) {
+            const stores = JSON.parse(localStorage.getItem('stores') || '[]');
+            currentStore = stores.find(store => store.id === storeId);
+            
+            if (!currentStore) {
+                alert('Store not found!');
+                window.location.href = 'multi-store-client.html';
+                return;
+            }
+
+            // Update header
+            document.getElementById('storeName').textContent = currentStore.name;
+            document.getElementById('storeType').textContent = currentStore.type.charAt(0).toUpperCase() + currentStore.type.slice(1);
+
+            // Load menu items
+            loadMenuItems();
+            loadCombos();
+            loadOffers();
+            checkForOffers();
+        }
+
+        // Load cart
+        function loadCart() {
+            const savedCart = localStorage.getItem('cart');
+            if (savedCart) {
+                cart = JSON.parse(savedCart);
+                // Filter cart items for current store
+                cart = cart.filter(item => item.storeId === currentStore.id);
+                updateCartDisplay();
+            }
+        }
+
+        // Save cart
+        function saveCart() {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.menu-tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+        }
+
+        // Load menu items
+        function loadMenuItems() {
+            const container = document.getElementById('menuGrid');
+            const menu = currentStore.menu || [];
+
+            if (menu.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🍽️</div>
+                        <h3>No menu items</h3>
+                        <p>This store hasn't added any menu items yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const menuHTML = menu.map(item => {
+                const cartItem = cart.find(cartItem => cartItem.itemId === item.id);
+                const quantity = cartItem ? cartItem.quantity : 0;
+                const rating = currentStore.ratings?.items?.[item.name] || 0;
+
+                return `
+                    <div class="menu-item ${!item.available ? 'unavailable' : ''}">
+                        <div class="item-image">
+                            ${getMenuItemIcon(item.category)}
+                        </div>
+                        <div class="item-info">
+                            <div class="item-header">
+                                <div>
+                                    <div class="item-name">${item.name}</div>
+                                    <div class="item-description">${item.description || 'Delicious item from our kitchen'}</div>
+                                </div>
+                                <div class="item-price">$${item.price.toFixed(2)}</div>
+                            </div>
+                            
+                            <div class="item-details">
+                                <div class="item-rating">
+                                    <span class="stars">${getStarRating(rating)}</span>
+                                    <span style="margin-left: 5px; color: #666;">(${rating.toFixed(1)})</span>
+                                </div>
+                                <span>⏱️ ${item.prepTime || 10}min</span>
+                            </div>
+
+                            ${!item.available ? '<div class="unavailable-badge">❌ Currently Unavailable</div>' : ''}
+
+                            <div class="item-actions">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn" onclick="updateQuantity('${item.id}', -1)" ${quantity === 0 ? 'disabled' : ''}>−</button>
+                                    <span class="quantity-display">${quantity}</span>
+                                    <button class="quantity-btn" onclick="updateQuantity('${item.id}', 1)" ${!item.available ? 'disabled' : ''}>+</button>
+                                </div>
+                                <button class="add-btn" onclick="addToCart('${item.id}')" ${!item.available ? 'disabled' : ''}>
+                                    🛒 Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = menuHTML;
+        }
+
+        // Load combos
+        function loadCombos() {
+            const container = document.getElementById('combosGrid');
+            const combos = currentStore.combos || [];
+
+            if (combos.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎁</div>
+                        <h3>No combo deals</h3>
+                        <p>This store hasn't created any combo deals yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const combosHTML = combos.map(combo => {
+                const cartItem = cart.find(cartItem => cartItem.itemId === combo.id);
+                const quantity = cartItem ? cartItem.quantity : 0;
+
+                return `
+                    <div class="menu-item ${!combo.available ? 'unavailable' : ''}">
+                        <div class="item-image">
+                            🎁
+                        </div>
+                        <div class="item-info">
+                            <div class="item-header">
+                                <div>
+                                    <div class="item-name">${combo.name}</div>
+                                    <div class="item-description">${combo.description || 'Great combo deal!'}</div>
+                                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">
+                                        Includes: ${combo.items.join(', ')}
+                                    </div>
+                                </div>
+                                <div class="item-price">$${combo.price.toFixed(2)}</div>
+                            </div>
+
+                            ${!combo.available ? '<div class="unavailable-badge">❌ Currently Unavailable</div>' : ''}
+
+                            <div class="item-actions">
+                                <div class="quantity-control">
+                                    <button class="quantity-btn" onclick="updateQuantity('${combo.id}', -1)" ${quantity === 0 ? 'disabled' : ''}>−</button>
+                                    <span class="quantity-display">${quantity}</span>
+                                    <button class="quantity-btn" onclick="updateQuantity('${combo.id}', 1)" ${!combo.available ? 'disabled' : ''}>+</button>
+                                </div>
+                                <button class="add-btn" onclick="addToCart('${combo.id}')" ${!combo.available ? 'disabled' : ''}>
+                                    🛒 Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = combosHTML;
+        }
+
+        // Load offers
+        function loadOffers() {
+            const container = document.getElementById('offersGrid');
+            const offers = currentStore.offers || [];
+
+            const validOffers = offers.filter(offer => 
+                offer.available && new Date(offer.validity) >= new Date()
+            );
+
+            if (validOffers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🏷️</div>
+                        <h3>No active offers</h3>
+                        <p>This store doesn't have any active special offers right now</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const offersHTML = validOffers.map(offer => {
+                return `
+                    <div class="menu-item">
+                        <div class="item-image">
+                            🏷️
+                        </div>
+                        <div class="item-info">
+                            <div class="item-header">
+                                <div>
+                                    <div class="item-name">${offer.title}</div>
+                                    <div class="item-description">${offer.description || 'Special offer!'}</div>
+                                    <div style="color: #666; font-size: 0.9em; margin-top: 5px;">
+                                        Type: ${offer.type} | Value: ${offer.value} | Valid until: ${new Date(offer.validity).toLocaleDateString()}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <button class="add-btn" onclick="applyOffer('${offer.id}')">
+                                    🎉 Apply Offer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = offersHTML;
+        }
+
+        // Get menu item icon
+        function getMenuItemIcon(category) {
+            const icons = {
+                main: '🍽️',
+                sides: '🍟',
+                drinks: '🥤',
+                desserts: '🍰',
+                snacks: '🍿'
+            };
+            return icons[category] || '🍽️';
+        }
+
+        // Get star rating
+        function getStarRating(rating) {
+            const fullStars = Math.floor(rating);
+            const halfStar = rating % 1 >= 0.5 ? 1 : 0;
+            const emptyStars = 5 - fullStars - halfStar;
+            
+            let stars = '';
+            for (let i = 0; i < fullStars; i++) stars += '⭐';
+            if (halfStar) stars += '⭐';
+            for (let i = 0; i < emptyStars; i++) stars += '☆';
+            
+            return stars;
+        }
+
+        // Update quantity
+        function updateQuantity(itemId, change) {
+            const cartItem = cart.find(item => item.itemId === itemId);
+            if (cartItem) {
+                cartItem.quantity += change;
+                if (cartItem.quantity <= 0) {
+                    cart = cart.filter(item => item.itemId !== itemId);
+                }
+            } else if (change > 0) {
+                // Add new item to cart
+                const menuItem = findMenuItem(itemId);
+                if (menuItem) {
+                    cart.push({
+                        itemId: itemId,
+                        name: menuItem.name,
+                        price: menuItem.price,
+                        quantity: 1,
+                        storeId: currentStore.id
+                    });
+                }
+            }
+            
+            saveCart();
+            updateCartDisplay();
+            refreshMenuDisplay();
+        }
+
+        // Add to cart
+        function addToCart(itemId) {
+            const menuItem = findMenuItem(itemId);
+            if (!menuItem) return;
+
+            const existingItem = cart.find(item => item.itemId === itemId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({
+                    itemId: itemId,
+                    name: menuItem.name,
+                    price: menuItem.price,
+                    quantity: 1,
+                    storeId: currentStore.id
+                });
+            }
+
+            saveCart();
+            updateCartDisplay();
+            refreshMenuDisplay();
+        }
+
+        // Find menu item
+        function findMenuItem(itemId) {
+            // Check in menu
+            let item = currentStore.menu?.find(item => item.id === itemId);
+            if (item) return item;
+
+            // Check in combos
+            item = currentStore.combos?.find(combo => combo.id === itemId);
+            if (item) return item;
+
+            return null;
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const cartSummary = document.getElementById('cartSummary');
+            const cartItems = document.getElementById('cartItems');
+            const cartCount = document.getElementById('cartCount');
+            const cartTotal = document.getElementById('cartTotal');
+
+            if (cart.length === 0) {
+                cartSummary.style.display = 'none';
+                return;
+            }
+
+            cartSummary.style.display = 'block';
+
+            // Update cart count
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = totalItems;
+
+            // Update cart items
+            const cartItemsHTML = cart.map(item => `
+                <div class="cart-item">
+                    <span class="cart-item-name">${item.name} x${item.quantity}</span>
+                    <span class="cart-item-price">$${(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+            cartItems.innerHTML = cartItemsHTML;
+
+            // Update total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = `$${total.toFixed(2)}`;
+        }
+
+        // Refresh menu display
+        function refreshMenuDisplay() {
+            loadMenuItems();
+            loadCombos();
+        }
+
+        // Apply offer
+        function applyOffer(offerId) {
+            const offer = currentStore.offers?.find(o => o.id === offerId);
+            if (offer) {
+                alert(`Offer "${offer.title}" applied! This will be available during checkout.`);
+            }
+        }
+
+        // Check for offers
+        function checkForOffers() {
+            const hasOffers = currentStore.offers?.some(offer => 
+                offer.available && new Date(offer.validity) >= new Date()
+            );
+            
+            document.getElementById('offersBanner').style.display = hasOffers ? 'block' : 'none';
+        }
+
+        // Proceed to checkout
+        function proceedToCheckout() {
+            if (cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+
+            // Store order data for checkout
+            const orderData = {
+                storeId: currentStore.id,
+                storeName: currentStore.name,
+                items: cart.map(item => ({
+                    itemId: item.itemId,
+                    item: item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    total: item.price * item.quantity
+                })),
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+            };
+
+            localStorage.setItem('currentOrder', JSON.stringify(orderData));
+            window.location.href = 'checkout.html';
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', initialize);
+    </script>
+</body>

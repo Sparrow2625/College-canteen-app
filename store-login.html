@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Login - Vendor Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .login-header p {
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .back-link a:hover {
+            color: #764ba2;
+        }
+
+        .error-message {
+            background: #f44336;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .store-selector {
+            margin-bottom: 25px;
+        }
+
+        .store-selector select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            background: white;
+            cursor: pointer;
+        }
+
+        .store-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                margin: 10px;
+            }
+
+            .login-form {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>🏪 Store Login</h1>
+            <p>Access your vendor dashboard</p>
+        </div>
+
+        <div class="login-form">
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <form id="storeLoginForm">
+                <div class="store-selector">
+                    <label for="storeSelect">Select Your Store</label>
+                    <select id="storeSelect" required>
+                        <option value="">Loading stores...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="accessKey">Access Key</label>
+                    <input type="text" id="accessKey" name="accessKey" required placeholder="Enter your 12-character access key">
+                </div>
+
+                <button type="submit" class="btn" id="loginBtn">🔐 Login to Store</button>
+            </form>
+
+            <div class="back-link">
+                <a href="admin.html">← Back to Admin Panel</a> | 
+                <a href="index.html">← Main Menu</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stores = [];
+
+        // Load stores
+        function loadStores() {
+            stores = JSON.parse(localStorage.getItem('stores') || '[]');
+            const select = document.getElementById('storeSelect');
+            
+            if (stores.length === 0) {
+                select.innerHTML = '<option value="">No stores available</option>';
+                select.disabled = true;
+                return;
+            }
+
+            // Check if a specific store was selected
+            const selectedStoreId = localStorage.getItem('selectedStoreId');
+            
+            let html = '<option value="">Select your store</option>';
+            stores.forEach(store => {
+                const selected = store.id === selectedStoreId ? 'selected' : '';
+                html += `<option value="${store.id}" ${selected}>${store.name} (${store.type})</option>`;
+            });
+            
+            select.innerHTML = html;
+            select.disabled = false;
+
+            // Auto-select if store was pre-selected
+            if (selectedStoreId) {
+                select.value = selectedStoreId;
+                localStorage.removeItem('selectedStoreId');
+            }
+        }
+
+        // Show message
+        function showMessage(type, message) {
+            const successEl = document.getElementById('successMessage');
+            const errorEl = document.getElementById('errorMessage');
+            
+            if (type === 'success') {
+                successEl.textContent = message;
+                successEl.style.display = 'block';
+                errorEl.style.display = 'none';
+                setTimeout(() => {
+                    successEl.style.display = 'none';
+                }, 5000);
+            } else {
+                errorEl.textContent = message;
+                errorEl.style.display = 'block';
+                successEl.style.display = 'none';
+                setTimeout(() => {
+                    errorEl.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Login form submission
+        document.getElementById('storeLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const storeId = document.getElementById('storeSelect').value;
+            const accessKey = document.getElementById('accessKey').value.trim();
+            
+            if (!storeId || !accessKey) {
+                showMessage('error', 'Please select a store and enter access key');
+                return;
+            }
+
+            // Find store
+            const store = stores.find(s => s.id === storeId);
+            
+            if (!store) {
+                showMessage('error', 'Store not found');
+                return;
+            }
+
+            // Validate access key
+            if (store.accessKey !== accessKey.toUpperCase()) {
+                showMessage('error', 'Invalid access key. Please check and try again.');
+                return;
+            }
+
+            // Check if store is active
+            if (!store.isActive) {
+                showMessage('error', 'This store is currently inactive. Please contact admin.');
+                return;
+            }
+
+            // Store current store session
+            localStorage.setItem('currentStore', JSON.stringify(store));
+            
+            showMessage('success', `Login successful! Redirecting to ${store.name} dashboard...`);
+            
+            // Redirect to store dashboard
+            setTimeout(() => {
+                window.location.href = 'store-dashboard.html';
+            }, 2000);
+        });
+
+        // Auto-fill access key if store is selected
+        document.getElementById('storeSelect').addEventListener('change', function() {
+            const storeId = this.value;
+            const store = stores.find(s => s.id === storeId);
+            
+            if (store) {
+                document.getElementById('accessKey').value = store.accessKey;
+            }
+        });
+
+        // Initialize on page load
+        window.addEventListener('load', function() {
+            loadStores();
+        });
+    </script>
+</body>
